@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ركن البن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" id="brand" href="index.html">ركن البن</a>
+      <nav class="nav" aria-label="التنقل">
+        <a href="index.html" aria-current="page">المنتجات</a>
+        <a href="cart.html">السلة <span class="badge" id="cart-count" hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>بن محوج وأدوات تحضير القهوة</h1>
+    <p class="lead">اختار اللي يعجبك وضيفه للسلة، وبعدين كمّل الطلب من صفحة السلة. الدفع عند الاستلام.</p>
+
+    <div class="chips" id="chips" role="group" aria-label="الأقسام"></div>
+    <section class="grid" id="grid" aria-live="polite"></section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var grid = document.getElementById("grid");
+      var chips = document.getElementById("chips");
+      var current = "الكل";
+      var cats = ["الكل"].concat(STORE.products.map(function (p) { return p.category; })
+        .filter(function (c, i, a) { return a.indexOf(c) === i; }));
+
+      function renderChips() {
+        chips.innerHTML = cats.map(function (c) {
+          return '<button class="chip" type="button" data-cat="' + esc(c) + '" aria-pressed="' + (c === current) + '">' + esc(c) + '</button>';
+        }).join("");
+      }
+      function renderGrid() {
+        grid.innerHTML = STORE.products
+          .filter(function (p) { return current === "الكل" || p.category === current; })
+          .map(function (p) {
+            var visual = p.img
+              ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">'
+              : esc(p.name.charAt(0));
+            return '<article class="card">' +
+              '<div class="tile" style="--h:' + Number(p.hue || 180) + '" aria-hidden="true">' + visual + '</div>' +
+              '<div class="card-body">' +
+                '<span class="cat">' + esc(p.category) + '</span>' +
+                '<h2>' + esc(p.name) + '</h2>' +
+                '<p>' + esc(p.desc) + '</p>' +
+                '<div class="buy"><span class="price">' + money(p.price) + '</span>' +
+                '<button class="btn" type="button" data-add="' + esc(p.id) + '">أضف للسلة</button></div>' +
+              '</div></article>';
+          }).join("");
+      }
+
+      chips.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-cat]");
+        if (!b) return;
+        current = b.getAttribute("data-cat");
+        renderChips(); renderGrid();
+      });
+      grid.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-add]");
+        if (!b) return;
+        Cart.add(b.getAttribute("data-add"));
+        b.textContent = "تمت الإضافة";
+        b.classList.add("added");
+        setTimeout(function () { b.textContent = "أضف للسلة"; b.classList.remove("added"); }, 1200);
+      });
+
+      renderChips(); renderGrid();
+    })();
+  </script>
+</body>
+</html>
